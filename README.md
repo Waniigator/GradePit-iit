@@ -10,7 +10,7 @@ A single-file, campus-themed slot-machine roguelite inspired by **MSU-IIT** life
 
 * **Slot-Based Semester Progression:** Spin a 3×3 / 5-reel campus grid featuring IIT icons (`1.0`, `1.25`, `1.5`, `INC`, `5.0`, `Coffee`, `Laptop`, `Org`, `ID`, `Redbull`, and more).
 * **8-Semester Campaign & Endless Mode:** Hit the target GPA/points each semester to advance, or keep spinning in Endless Mode with scaling quotas.
-* **Charms & Synergies (`v1`):** Equip passive charms from the **Campus Shop** (e.g., *Lanyard of Luck*, *Cheat Sheet*, *Caffeine Overdose*) and trigger combo synergies for score multipliers and spin bonuses.
+* **Charms & Synergies (`v7.2.3`):** Equip passive charms from the **Campus Shop** (e.g., *Lanyard of Luck*, *Cheat Sheet*, *Caffeine Overdose*) and trigger combo synergies for score multipliers and spin bonuses.
 * **Academic Debuffs:** Survive semester hazards like *Brownout*, *Terror Prof*, *WiFi Outage*, and *Overtime*.
 * **Bonus Minigames:**
   * **Thesis Defense** — timed clicker/defense challenge
