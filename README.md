@@ -2,7 +2,7 @@
 
 A single-file, campus-themed slot-machine roguelite inspired by **MSU-IIT** life. Spin to pass **8 semesters** (plus **Endless Mode**), stack **Charms**, survive **Academic Debuffs**, play bonus **Minigames**, and try not to let your CGPA tank into a `5.0`.
 
-> **Live Build:** Open `index.html.html` in any modern browser — no build step, server, or dependencies required.
+> **Live Build:** Open `index.html` in any modern browser — no build step, server, or dependencies required.
 
 ---
 
