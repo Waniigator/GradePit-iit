@@ -42,8 +42,8 @@ A single-file, campus-themed slot-machine roguelite inspired by **MSU-IIT** life
 
 ```bash
 # Clone the repo
-git clone [https://github.com/](https://github.com/)<your-username>/<your-repo>.git
-cd <your-repo>
+git clone [https://github.com/Waniigator/GradePit-iit.git](https://github.com/Waniigator/GradePit-iit.git)
+cd GradePit-iit
 
 # Open directly in your browser
 open index.html.html   # macOS
