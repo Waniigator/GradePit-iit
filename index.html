@@ -1991,6 +1991,95 @@
     transform: scale(0.82);
     transform-origin: bottom right;
   }
+
+  /* Mobile Swipe Left / Right Indicator */
+  #mobile-swipe-indicator {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    position: fixed;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 35;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(18, 6, 6, 0.88);
+    border: 1px solid #a87d28;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75), inset 0 1px rgba(223, 177, 75, 0.16);
+    color: #dfb14b;
+    font-family: 'VT323', 'Courier Prime', monospace;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    pointer-events: auto;
+    user-select: none;
+    transition: opacity 220ms ease;
+    backdrop-filter: blur(6px);
+  }
+
+  #mobile-swipe-indicator.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .swipe-arrow {
+    display: inline-flex;
+    align-items: center;
+    font-size: 14px;
+    line-height: 1;
+    color: #dfb14b;
+    transition: opacity 200ms ease;
+  }
+
+  .swipe-arrow.is-off {
+    opacity: 0.18;
+    animation: none !important;
+  }
+
+  .swipe-arrow-left {
+    animation: swipeNudgeLeft 1.6s ease-in-out infinite;
+  }
+
+  .swipe-arrow-right {
+    animation: swipeNudgeRight 1.6s ease-in-out infinite;
+  }
+
+  @keyframes swipeNudgeLeft {
+    0%, 100% { transform: translateX(0); opacity: 0.65; }
+    50% { transform: translateX(-3px); opacity: 1; }
+  }
+
+  @keyframes swipeNudgeRight {
+    0%, 100% { transform: translateX(0); opacity: 0.65; }
+    50% { transform: translateX(3px); opacity: 1; }
+  }
+
+  .swipe-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .swipe-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    border: 1px solid #a87d28;
+    background: rgba(168, 125, 40, 0.22);
+    transition: width 200ms ease, background 200ms ease, box-shadow 200ms ease;
+  }
+
+  .swipe-dot.is-active {
+    width: 18px;
+    background: #dfb14b;
+    box-shadow: 0 0 8px rgba(223, 177, 75, 0.7);
+  }
+} /* <-- closes @media (max-width: 768px) */
+
+/* Hidden on desktop */
+#mobile-swipe-indicator {
+  display: none;
 }
 
   </style>
@@ -2035,6 +2124,18 @@
     >
       ‹ Back to Slot
     </button>
+
+    <!-- Mobile Swipe Left / Right Indicator (visible <= 768px) -->
+    <div id="mobile-swipe-indicator" aria-label="Swipe left or right to switch rooms">
+      <span id="swipe-arrow-left" class="swipe-arrow swipe-arrow-left" aria-hidden="true">‹‹</span>
+      <div class="swipe-dots">
+        <span class="swipe-dot" data-station="0" title="ID & Skin"></span>
+        <span class="swipe-dot is-active" data-station="1" title="Slot Machine"></span>
+        <span class="swipe-dot" data-station="2" title="Minigames & Skins"></span>
+      </div>
+      <span id="swipe-room-label">SLOT</span>
+      <span id="swipe-arrow-right" class="swipe-arrow swipe-arrow-right" aria-hidden="true">››</span>
+    </div>
 
     <!-- ================================================================
          300VW HORIZONTAL CAMERA TRACK
@@ -6994,6 +7095,22 @@
         [el.btnS0ToS1, el.btnS1ToS0, el.btnS1ToS2, el.btnS2ToS1].forEach((b) => {
           b.disabled = !allow;
         });
+        const swipeEl = document.getElementById('mobile-swipe-indicator');
+        if (swipeEl) {
+          swipeEl.classList.toggle('is-hidden', !allow);
+          const leftArr = document.getElementById('swipe-arrow-left');
+          const rightArr = document.getElementById('swipe-arrow-right');
+          const roomLbl = document.getElementById('swipe-room-label');
+          if (leftArr) leftArr.classList.toggle('is-off', state.activeStation <= 0);
+          if (rightArr) rightArr.classList.toggle('is-off', state.activeStation >= 2);
+          if (roomLbl) {
+            const labels = ['ID', 'SLOT', 'VAULT'];
+            roomLbl.textContent = labels[state.activeStation] || 'SWIPE';
+          }
+          swipeEl.querySelectorAll('.swipe-dot').forEach((dot) => {
+            dot.classList.toggle('is-active', Number(dot.dataset.station) === state.activeStation);
+          });
+        }
         syncLeverDisabledState();
         syncHeartbeatAudio();
       }
@@ -7490,6 +7607,27 @@
       el.btnS1ToS2.addEventListener('click', () => { sfx.init(); setStation(2); });
       el.btnS2ToS1.addEventListener('click', () => { sfx.init(); setStation(1); });
       el.btnMiniPortrait.addEventListener('click', () => { sfx.init(); setStation(0); });
+
+      const mobileSwipeIndicator = document.getElementById('mobile-swipe-indicator');
+      if (mobileSwipeIndicator) {
+        mobileSwipeIndicator.querySelectorAll('.swipe-dot').forEach((dot) => {
+          dot.addEventListener('click', () => {
+            if (!canPanStations()) return;
+            sfx.init();
+            setStation(Number(dot.dataset.station));
+          });
+        });
+        document.getElementById('swipe-arrow-left')?.addEventListener('click', () => {
+          if (!canPanStations() || state.activeStation <= 0) return;
+          sfx.init();
+          setStation(state.activeStation - 1);
+        });
+        document.getElementById('swipe-arrow-right')?.addEventListener('click', () => {
+          if (!canPanStations() || state.activeStation >= 2) return;
+          sfx.init();
+          setStation(state.activeStation + 1);
+        });
+      }
 
       // Mobile horizontal swipe to pan between Stations 0, 1, and 2
       const swipeNav = { active: false, startX: 0, startY: 0 };
