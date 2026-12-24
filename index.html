@@ -1968,59 +1968,28 @@
   
 /* ===== MOBILE FIX (<= 768px) ===== */
 @media (max-width: 768px) {
-  /* 1. Move side edge nav buttons out of the middle of the screen to the top corners */
-  .edge-nav,
-  .nav-edge,
-  [id*="btnBack"],
-  [id*="btnToMinigames"],
-  [id*="btnToCustomize"],
-  .side-nav-btn {
-    position: fixed !important;
-    top: 10px !important;
-    bottom: auto !important;
-    transform: none !important;
-    z-index: 9999 !important;
-    padding: 8px 12px !important;
-    font-size: 0.7rem !important;
-    letter-spacing: 0.04em !important;
-    max-width: 46vw !important;
-    white-space: nowrap !important;
+  /* Hide the side edge pan buttons on mobile; swipe left/right instead */
+  .pan-pill {
+    display: none !important;
   }
 
-  /* Add top padding so page content doesn't hide under the moved buttons */
-  body,
-  .screen,
-  .panel,
-  .main-wrap {
-    padding-top: 52px !important;
+  /* Allow vertical scroll while letting JS detect horizontal swipes */
+  #room-viewport,
+  #room-track,
+  .station-panel {
+    touch-action: pan-y;
   }
 
-  /* 2. Shrink & tuck the PiP facecam into the bottom-right corner above or away from SPIN */
-  .pip-cam,
-  #pipCam,
-  .facecam-pip {
-    transform: scale(0.72) !important;
-    transform-origin: bottom right !important;
-    right: 6px !important;
-    bottom: 6px !important;
-    z-index: 50 !important;
-    pointer-events: none !important; /* Lets you tap buttons underneath if needed */
+  /* Keep the slot cabinet + lever from clipping horizontally */
+  #station-1 > main {
+    padding-left: 0.25rem !important;
+    padding-right: 0.5rem !important;
   }
 
-  /* 3. Keep the SPIN button centered and clear of the bottom-right PiP */
-  .spin-row,
-  .controls-bar,
-  .spin-controls {
-    padding-bottom: 80px !important;
-  }
-
-  /* 4. Prevent slot machine + lever from overflowing horizontally */
-  .slot-wrapper,
-  .machine-wrap {
-    max-width: 100vw !important;
-    overflow-x: hidden !important;
-    transform: scale(0.95);
-    transform-origin: top center;
+  /* Tuck the floating PiP avatar slightly smaller on mobile */
+  #shared-avatar-widget:not(.docked):not(.pip-collapsed) {
+    transform: scale(0.82);
+    transform-origin: bottom right;
   }
 }
 
@@ -7521,6 +7490,57 @@
       el.btnS1ToS2.addEventListener('click', () => { sfx.init(); setStation(2); });
       el.btnS2ToS1.addEventListener('click', () => { sfx.init(); setStation(1); });
       el.btnMiniPortrait.addEventListener('click', () => { sfx.init(); setStation(0); });
+
+      // Mobile horizontal swipe to pan between Stations 0, 1, and 2
+      const swipeNav = { active: false, startX: 0, startY: 0 };
+      const SWIPE_MIN_PX = 60;
+
+      el.roomViewport.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.touches.length !== 1 || !canPanStations()) {
+            swipeNav.active = false;
+            return;
+          }
+          const t = e.target;
+          // Don't hijack lever drags, PiP drags, inputs, or Reviewer Grab basket control
+          if (
+            t.closest('#slot-lever-hit, #pip-drag-handle, #quiz-drag-handle, input, textarea, select') ||
+            (grab.active && t.closest('#pixi-stage-wrap'))
+          ) {
+            swipeNav.active = false;
+            return;
+          }
+          swipeNav.active = true;
+          swipeNav.startX = e.touches[0].clientX;
+          swipeNav.startY = e.touches[0].clientY;
+        },
+        { passive: true }
+      );
+
+      el.roomViewport.addEventListener(
+        'touchend',
+        (e) => {
+          if (!swipeNav.active || e.changedTouches.length !== 1) return;
+          swipeNav.active = false;
+          if (!canPanStations()) return;
+
+          const dx = e.changedTouches[0].clientX - swipeNav.startX;
+          const dy = e.changedTouches[0].clientY - swipeNav.startY;
+
+          // Only pan on a clear horizontal swipe
+          if (Math.abs(dx) >= SWIPE_MIN_PX && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            if (dx < 0 && state.activeStation < 2) {
+              sfx.init();
+              setStation(state.activeStation + 1); // Swipe left -> next station
+            } else if (dx > 0 && state.activeStation > 0) {
+              sfx.init();
+              setStation(state.activeStation - 1); // Swipe right -> previous station
+            }
+          }
+        },
+        { passive: true }
+      );
 
       // Minecraft skin upload, drag-and-drop & reset
       el.btnUploadSkin.addEventListener('click', () => {
